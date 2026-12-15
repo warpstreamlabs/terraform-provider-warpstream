@@ -421,6 +421,15 @@ func (r *pipelineResource) Read(ctx context.Context, req resource.ReadRequest, r
 }
 
 // Update updates the resource and sets the updated Terraform state on success.
+// configurationYAMLChanged reports whether the planned and state YAML
+// configurations differ after normalization, so a formatting-only change
+// does not count as a change. A normalization error counts as a change.
+func configurationYAMLChanged(plan, state utils.YamlValue) bool {
+	planYAML, planErr := utils.NormalizeYAML(plan.ValueString())
+	stateYAML, stateErr := utils.NormalizeYAML(state.ValueString())
+	return planErr != nil || stateErr != nil || planYAML != stateYAML
+}
+
 func (r *pipelineResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	// Retrieve values from plan
 	var plan pipelineModel
@@ -445,7 +454,7 @@ func (r *pipelineResource) Update(ctx context.Context, req resource.UpdateReques
 	if usingInputs {
 		configHasChanged = !plan.ConfigurationInputs.Equal(state.ConfigurationInputs)
 	} else {
-		configHasChanged = plan.ConfigurationYAML != state.ConfigurationYAML
+		configHasChanged = configurationYAMLChanged(plan.ConfigurationYAML, state.ConfigurationYAML)
 	}
 
 	desiredConfigurationID := state.ConfigurationID
