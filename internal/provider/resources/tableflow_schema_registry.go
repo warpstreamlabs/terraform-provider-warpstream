@@ -16,6 +16,7 @@ import (
 	"github.com/warpstreamlabs/terraform-provider-warpstream/internal/provider/api"
 	"github.com/warpstreamlabs/terraform-provider-warpstream/internal/provider/models"
 	"github.com/warpstreamlabs/terraform-provider-warpstream/internal/provider/utils"
+	"gopkg.in/yaml.v3"
 )
 
 // Ensure the implementation satisfies the expected interfaces.
@@ -93,6 +94,35 @@ The WarpStream provider must be authenticated with an application key to consume
 			},
 		},
 	}
+}
+
+func (r *tableFlowSchemaRegistryResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	var config models.TableFlowSchemaRegistry
+	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if config.SchemaRegistryName.IsUnknown() || config.ConfigurationYAML.IsUnknown() {
+		return
+	}
+
+	if err := validateSchemaRegistryNameMatchesYAML(config.SchemaRegistryName.ValueString(), config.ConfigurationYAML.ValueString()); err != nil {
+		resp.Diagnostics.AddAttributeError(path.Root("configuration_yaml"), "Invalid Schema Registry Configuration", err.Error())
+	}
+}
+
+func validateSchemaRegistryNameMatchesYAML(name string, configurationYAML string) error {
+	var parsedSchemaRegistryBlock struct {
+		Name string `yaml:"name"`
+	}
+	if err := yaml.Unmarshal([]byte(configurationYAML), &parsedSchemaRegistryBlock); err != nil {
+		return fmt.Errorf("configuration_yaml is invalid: %w", err)
+	}
+	if parsedSchemaRegistryBlock.Name != name {
+		return fmt.Errorf("the name in configuration_yaml (%q) must match the name attribute (%q)", parsedSchemaRegistryBlock.Name, name)
+	}
+	return nil
 }
 
 func (r *tableFlowSchemaRegistryResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
