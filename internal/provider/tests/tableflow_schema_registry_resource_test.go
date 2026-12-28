@@ -33,7 +33,7 @@ resource "warpstream_pipeline" "test" {
 
 resource "warpstream_tableflow_schema_registry" "test" {
   virtual_cluster_id   = warpstream_tableflow_cluster.test.id
-  schema_registry_name = "%s"
+  name = "%s"
   configuration_yaml = yamlencode({
     name = "%s"
     url  = "%s"
@@ -68,7 +68,7 @@ func TestAccTableFlowSchemaRegistryResource(t *testing.T) {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					utils.TestCheckResourceAttrStartsWith(tableFlowSchemaRegistryResourceName, "id", "vci_dl_"),
 					utils.TestCheckResourceAttrEndsWith(tableFlowSchemaRegistryResourceName, "id", "/sr-a"),
-					resource.TestCheckResourceAttr(tableFlowSchemaRegistryResourceName, "schema_registry_name", "sr-a"),
+					resource.TestCheckResourceAttr(tableFlowSchemaRegistryResourceName, "name", "sr-a"),
 				),
 			},
 			// The API returns what was written, so there is nothing to change
@@ -148,7 +148,7 @@ func TestAccTableFlowSchemaRegistryResourceNameMismatch(t *testing.T) {
 			{
 				Config:      testTableFlowSchemaRegistry(vcNameSuffix, "sr-a", "sr-b", "http://localhost:8081"),
 				PlanOnly:    true,
-				ExpectError: regexp.MustCompile(`must\s+match\s+the\s+schema_registry_name`),
+				ExpectError: regexp.MustCompile(`must\s+match\s+the\s+name`),
 			},
 		},
 	})

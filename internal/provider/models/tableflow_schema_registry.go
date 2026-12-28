@@ -8,6 +8,6 @@ import (
 type TableFlowSchemaRegistry struct {
 	ID                 types.String    `tfsdk:"id"`
 	VirtualClusterID   types.String    `tfsdk:"virtual_cluster_id"`
-	SchemaRegistryName types.String    `tfsdk:"schema_registry_name"`
+	SchemaRegistryName types.String    `tfsdk:"name"`
 	ConfigurationYAML  utils.YamlValue `tfsdk:"configuration_yaml"`
 }
