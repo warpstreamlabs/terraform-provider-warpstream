@@ -54,6 +54,6 @@ resource "warpstream_tableflow_schema_registry" "example" {
 Import is supported using the following syntax:
 
 ```shell
-# Topic can be imported by specifying the identifier.
+# Schema registry can be imported by specifying the identifier.
 terraform import warpstream_tableflow_schema_registry.example vci_XXXXXXXXXX/schema_registry_name
 ```
