@@ -21,9 +21,10 @@ import (
 
 // Ensure the implementation satisfies the expected interfaces.
 var (
-	_ resource.Resource                = &tableFlowSchemaRegistryResource{}
-	_ resource.ResourceWithConfigure   = &tableFlowSchemaRegistryResource{}
-	_ resource.ResourceWithImportState = &tableFlowSchemaRegistryResource{}
+	_ resource.Resource                   = &tableFlowSchemaRegistryResource{}
+	_ resource.ResourceWithConfigure      = &tableFlowSchemaRegistryResource{}
+	_ resource.ResourceWithImportState    = &tableFlowSchemaRegistryResource{}
+	_ resource.ResourceWithValidateConfig = &tableFlowSchemaRegistryResource{}
 )
 
 type tableFlowSchemaRegistryResource struct {
@@ -88,7 +89,7 @@ The WarpStream provider must be authenticated with an application key to consume
 				},
 			},
 			"configuration_yaml": schema.StringAttribute{
-				Description: "The YAML configuration of the schema registry (see https://docs.warpstream.com/warpstream/tableflow/tableflow#configure-schema-registries).",
+				Description: "The YAML configuration of the schema registry (see https://docs.warpstream.com/warpstream/tableflow/tableflow#configure-schema-registries). The `name` in the YAML must match the `schema_registry_name` attribute.",
 				Required:    true,
 				CustomType:  utils.YamlType{},
 			},
@@ -112,15 +113,15 @@ func (r *tableFlowSchemaRegistryResource) ValidateConfig(ctx context.Context, re
 	}
 }
 
-func validateSchemaRegistryNameMatchesYAML(name string, configurationYAML string) error {
+func validateSchemaRegistryNameMatchesYAML(schemaRegistryName string, configurationYAML string) error {
 	var parsedSchemaRegistryBlock struct {
 		Name string `yaml:"name"`
 	}
 	if err := yaml.Unmarshal([]byte(configurationYAML), &parsedSchemaRegistryBlock); err != nil {
 		return fmt.Errorf("configuration_yaml is invalid: %w", err)
 	}
-	if parsedSchemaRegistryBlock.Name != name {
-		return fmt.Errorf("the name in configuration_yaml (%q) must match the name attribute (%q)", parsedSchemaRegistryBlock.Name, name)
+	if parsedSchemaRegistryBlock.Name != schemaRegistryName {
+		return fmt.Errorf("the name in configuration_yaml (%q) must match the schema_registry_name attribute (%q)", parsedSchemaRegistryBlock.Name, schemaRegistryName)
 	}
 	return nil
 }
@@ -181,6 +182,7 @@ func (r *tableFlowSchemaRegistryResource) Read(ctx context.Context, req resource
 			"Error Reading TableFlow Schema Registry",
 			fmt.Sprintf("Could not read schema registry %s: %v", state.SchemaRegistryName, err),
 		)
+		return
 	}
 
 	state.ID = types.StringValue(state.VirtualClusterID.ValueString() + "/" + state.SchemaRegistryName.ValueString())
@@ -251,6 +253,6 @@ func (r *tableFlowSchemaRegistryResource) ImportState(ctx context.Context, req r
 	}
 
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("virtual_cluster_id"), virtualClusterID)...)
-	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("name"), name)...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("schema_registry_name"), name)...)
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
 }
