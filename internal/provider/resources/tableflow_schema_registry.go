@@ -81,7 +81,7 @@ The WarpStream provider must be authenticated with an application key to consume
 				},
 				Validators: []validator.String{utils.StartsWithAndAlphanumeric("vci_")},
 			},
-			"schema_registry_name": schema.StringAttribute{
+			"name": schema.StringAttribute{
 				Description: "The name of the schema registry, unique within the Tableflow cluster. Changing it deletes the schema registry and recreates it.",
 				Required:    true,
 				PlanModifiers: []planmodifier.String{
@@ -89,7 +89,7 @@ The WarpStream provider must be authenticated with an application key to consume
 				},
 			},
 			"configuration_yaml": schema.StringAttribute{
-				Description: "The YAML configuration of the schema registry (see https://docs.warpstream.com/warpstream/tableflow/tableflow#configure-schema-registries). The `name` in the YAML must match the `schema_registry_name` attribute.",
+				Description: "The YAML configuration of the schema registry (see https://docs.warpstream.com/warpstream/tableflow/tableflow#configure-schema-registries). The `name` in the YAML must match the `name` attribute.",
 				Required:    true,
 				CustomType:  utils.YamlType{},
 			},
@@ -121,7 +121,7 @@ func validateSchemaRegistryNameMatchesYAML(schemaRegistryName string, configurat
 		return fmt.Errorf("configuration_yaml is invalid: %w", err)
 	}
 	if parsedSchemaRegistryBlock.Name != schemaRegistryName {
-		return fmt.Errorf("the name in configuration_yaml (%q) must match the schema_registry_name attribute (%q)", parsedSchemaRegistryBlock.Name, schemaRegistryName)
+		return fmt.Errorf("the name in configuration_yaml (%q) must match the name attribute (%q)", parsedSchemaRegistryBlock.Name, schemaRegistryName)
 	}
 	return nil
 }
@@ -253,6 +253,6 @@ func (r *tableFlowSchemaRegistryResource) ImportState(ctx context.Context, req r
 	}
 
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("virtual_cluster_id"), virtualClusterID)...)
-	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("schema_registry_name"), name)...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("name"), name)...)
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
 }
