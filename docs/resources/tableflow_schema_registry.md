@@ -21,16 +21,14 @@ resource "warpstream_virtual_cluster" "test" {
   tier = "dev"
 }
 
-resource "warpstream_tableflow_schema_registry" "schema_registry" {
-  name               = "sr_test"
+resource "warpstream_tableflow_schema_registry" "example" {
+  name               = "my-schema-registry"
   virtual_cluster_id = warpstream_virtual_cluster.test.id
 
-  # The name must match schema_registry_name.
   configuration_yaml = yamlencode({
     name = "my-schema-registry"
-    url  = "https://schema-registry.example.com"
+    url  = "https://schema-registry.example.com:9094"
     credentials = {
-      # Names of environment variables set on the agents, not the actual credentials.
       username_env = "SCHEMA_REGISTRY_USERNAME"
       password_env = "SCHEMA_REGISTRY_PASSWORD"
     }
@@ -57,5 +55,5 @@ Import is supported using the following syntax:
 
 ```shell
 # Topic can be imported by specifying the identifier.
-terraform import warpstream_topic.example vci_XXXXXXXXXX/topic_name
+terraform import warpstream_tableflow_schema_registry.example vci_XXXXXXXXXX/schema_registry_name
 ```
