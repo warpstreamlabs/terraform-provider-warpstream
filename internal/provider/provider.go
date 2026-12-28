@@ -166,6 +166,7 @@ func (p *warpstreamProvider) Resources(_ context.Context) []func() resource.Reso
 		resources.NewUserRoleResource,
 		resources.NewSchemaRegistryResource,
 		resources.NewTableFlowResource,
+		resources.NewTableFlowSchemaRegistryResource,
 		resources.NewTopicResource,
 		resources.NewWorkspaceResource,
 		resources.NewACLResource,
