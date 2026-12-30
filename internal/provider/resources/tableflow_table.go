@@ -254,7 +254,6 @@ func (r *tableFlowTableResource) Delete(ctx context.Context, req resource.Delete
 		return
 	}
 	if !found {
-		resp.Diagnostics.AddError("Error Deleting TableFlow Table", tableNotCreatedYetMessage(state))
 		return
 	}
 
